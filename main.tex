@@ -1,0 +1,59 @@
+\documentclass[12pt, a4paper]{report}
+
+\usepackage{lmodern}
+\usepackage[spanish]{babel}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage[top=2.5cm, bottom=2.5cm, left=3.0cm, right=2.5cm, headheight=15pt]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, shapes.geometric, calc}
+\usepackage{xcolor}
+\definecolor{azulborde}{RGB}{41,112,184}
+\definecolor{verdeborde}{RGB}{76,140,43}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape\leftmark}
+\fancyhead[R]{\small UNAB 2026}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=azulborde}
+\usepackage{hanging}
+\usepackage{microtype}
+\setlength{\emergencystretch}{3em}
+
+% --- Entornos de Definición y Teorema en texto plano ---
+\theoremstyle{definition}
+\newtheorem{definicion}{Definición}[chapter]
+\newtheorem{teorema}{Teorema}[chapter]
+
+\theoremstyle{remark}
+\newtheorem*{nota}{Nota}
+
+\begin{document}
+
+% -------------------------------------------------------
+% PORTADA
+% -------------------------------------------------------
+\input{sections/caratula.tex}
+
+\tableofcontents
+\thispagestyle{empty}
+
+\input{sections/introduccition.tex}
+\input{sections/goals.tex}
+\input{sections/chapter-one.tex}
+\input{sections/chapter-two.tex}
+\input{sections/chapter-three.tex}
+\input{sections/conclussions.tex}
+\input{sections/literature.tex}
+
+\end{document}

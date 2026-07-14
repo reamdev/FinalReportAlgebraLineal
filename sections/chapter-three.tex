@@ -1,0 +1,163 @@
+% ============================================================
+\chapter{Desarrollo y Demostración}
+
+\section{Diseño del Experimento Conceptual}
+
+Para evidenciar el argumento algebraico central de este trabajo, se diseña un
+experimento conceptual que muestra, mediante análisis de transformación de
+espacios, cómo la composición de transformaciones lineales reorganiza un
+conjunto de datos no separable. Se eligió una demostración algebraica y visual
+sobre una implementación de código, porque el objetivo es mostrar la estructura
+matemática del proceso: el álgebra lineal describe qué hace cada capa y por qué.
+
+El conjunto de datos consiste en dos espirales entrelazadas en $\mathbb{R}^2$:
+ningún hiperplano puede separar ambas clases en su espacio original. Este es
+exactamente el tipo de problema que el Perceptrón de una sola capa era
+estructuralmente incapaz de resolver según la demostración de Minsky y Papert (1969).
+
+\section{Arquitectura como Composición de Transformaciones}
+
+La red neuronal diseñada para este experimento tiene la siguiente estructura de
+transformaciones lineales:
+
+\begin{table}[H]
+  \centering
+  \caption{Composición de transformaciones lineales de la red neuronal}
+  \vspace{0.3cm}
+  \begin{tabularx}{\linewidth}{clllX}
+    \toprule
+    \textbf{Capa} & \textbf{Transformación} & \textbf{Dimensión}
+      & \textbf{Propiedad algebraica} \\
+    \midrule
+    1 & $T_1(x) = W_1 x$ & $\mathbb{R}^2 \to \mathbb{R}^{16}$
+      & Rango $\leq 2$; imagen de dimensión 2 en $\mathbb{R}^{16}$ \\
+    2 & $T_2(x) = W_2 x$ & $\mathbb{R}^{16} \to \mathbb{R}^{16}$
+      & Isomorfismo si $W_2$ es invertible \\
+    3 & $T_3(x) = W_3 x$ & $\mathbb{R}^{16} \to \mathbb{R}^2$
+      & Nulidad $\geq 14$; descarta 14 dimensiones \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\vspace{0.4cm}
+El diagrama siguiente muestra la arquitectura como cadena de transformaciones:
+\vspace{0.4cm}
+
+\begin{center}
+  \begin{tikzpicture}[
+    bloque/.style={rectangle, draw=azulborde, fill=azulborde!12, rounded corners=3pt, minimum width=2.1cm, minimum height=1cm, align=center, font=\small\bfseries},
+    salida/.style={rectangle, draw=verdeborde, fill=verdeborde!12, rounded corners=3pt, minimum width=2.1cm, minimum height=1cm, align=center, font=\small\bfseries},
+    flecha/.style={-Stealth, thick, draw=gray!70},
+    etiq/.style={font=\scriptsize\itshape, text=gray!80}
+  ]
+  \node[bloque] (entrada) {Entrada\\$x \in \mathbb{R}^2$};
+  \node[bloque, right=0.9cm of entrada] (c1) {Capa 1\\$W_1 \in M_{16\times 2}$};
+  \node[bloque, right=0.9cm of c1]      (c2) {Capa 2\\$W_2 \in M_{16\times 16}$};
+  \node[bloque, right=0.9cm of c2]      (c3) {Capa 3\\$W_3 \in M_{2\times 16}$};
+  \node[salida, right=0.9cm of c3]      (sal){Salida\\$y \in \mathbb{R}^2$};
+
+  \draw[flecha] (entrada) -- (c1) node[midway,above,etiq]{$T_1$};
+  \draw[flecha] (c1) -- (c2) node[midway,above,etiq]{$\sigma\circ T_1$};
+  \draw[flecha] (c2) -- (c3) node[midway,above,etiq]{$\sigma\circ T_2$};
+  \draw[flecha] (c3) -- (sal) node[midway,above,etiq]{$T_3$};
+
+  \node[below=0.3cm of entrada, etiq, text=black] {dim 2};
+  \node[below=0.3cm of c1,      etiq, text=black] {dim 16};
+  \node[below=0.3cm of c2,      etiq, text=black] {dim 16};
+  \node[below=0.3cm of c3,      etiq, text=black] {dim 16};
+  \node[below=0.3cm of sal,     etiq, text=black] {dim 2};
+  \end{tikzpicture}
+\end{center}
+
+Donde $\sigma$ denota la función de activación no lineal intercalada entre capas,
+indispensable para impedir el colapso algebraico de la composición en una sola matriz.
+
+\section{Análisis Algebraico por Capa}
+
+\subsection{Capa 1: Expansión Dimensional}
+
+La transformación $T_1: \mathbb{R}^2 \to \mathbb{R}^{16}$ recibe los dos valores
+de coordenada de cada punto y los expande a un vector de 16 componentes. Por el
+Teorema de la Dimensión, el rango de $W_1$ es a lo sumo 2, limitado por la
+dimensión del dominio:
+\[
+  \mathrm{rango}(W_1) + \mathrm{nulidad}(W_1) = 2.
+\]
+Esto significa que, aunque la salida viva en $\mathbb{R}^{16}$, la imagen efectiva
+de $T_1$ es un subespacio de dimensión 2 dentro de ese espacio de 16 dimensiones.
+Las 16 componentes de salida no son independientes entre sí: son 16 combinaciones
+lineales distintas de las mismas 2 coordenadas originales, cada una destacando
+una dirección diferente del plano de entrada.
+
+\subsection{Capa 2: Reorganización Interna}
+
+La transformación $T_2: \mathbb{R}^{16} \to \mathbb{R}^{16}$ actúa sobre el espacio
+de 16 dimensiones producido por la capa anterior. Si $W_2$ tiene rango pleno
+(rango 16), entonces $T_2$ es un isomorfismo de $\mathbb{R}^{16}$ en sí mismo:
+reorganiza las 16 direcciones del espacio sin descartar ninguna información. La
+nulidad sería entonces 0, confirmando que
+\[
+  \mathrm{rango}(W_2) + \mathrm{nulidad}(W_2) = 16 + 0 = 16.
+\]
+Esta capa es la que más trabajo algebraico realiza: reorienta el subespacio de
+dimensión 2 que proviene de la capa anterior, de forma que cuando la siguiente
+no linealidad actúe, las dos clases de datos queden en regiones más distinguibles
+del espacio transformado.
+
+\subsection{Capa 3: Compresión al Espacio de Decisión}
+
+La transformación $T_3: \mathbb{R}^{16} \to \mathbb{R}^2$ produce el espacio de
+clasificación final. Por el Teorema de la Dimensión:
+\[
+  \mathrm{rango}(W_3) + \mathrm{nulidad}(W_3) = 16,
+\]
+
+y como $\mathrm{rango}(W_3) \leq 2$ (limitado por la dimensión del codominio),
+se tiene $\mathrm{nulidad}(W_3) \geq 14$. Esta capa descarta necesariamente al
+menos 14 de las 16 dimensiones que recibe. Conserva únicamente las dos direcciones
+que mejor separan ambas clases en el espacio transformado, y descarta el resto.
+
+\section{El Argumento Central: Separabilidad por Composición}
+
+La red neuronal no aprende una curva compleja en el espacio original. Aprende
+tres matrices (tres transformaciones lineales) cuya composición reorganiza el
+espacio de datos hasta que la frontera de separación se vuelve una línea recta
+en el espacio de salida. El problema no cambia; el espacio donde se observa el
+problema sí cambia.
+
+En el espacio original $\mathbb{R}^2$, los puntos de ambas clases están
+entrelazados: ninguna línea recta puede separarlos. Tras la composición de las
+tres transformaciones (con las no linealidades intercaladas), los puntos del mismo
+espacio bidimensional de salida se han reorganizado de modo que una línea recta
+---una transformación lineal final--- los separa sin error. Esta frontera de
+decisión, que en el espacio original debería ser una curva arbitrariamente
+compleja, se convierte en el espacio transformado en el objeto más simple posible:
+un hiperplano.
+
+\section{Verificación del Teorema de la Dimensión por Capa}
+
+La siguiente tabla resume la aplicación del Teorema de la Dimensión a cada capa
+de la arquitectura:
+
+\begin{table}[H]
+  \centering
+  \caption{Aplicación del Teorema $\mathrm{nulidad}(A) + \mathrm{rango}(A) = n$ a cada capa}
+  \vspace{0.3cm}
+  \begin{tabularx}{\linewidth}{cccc>{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Capa} & \textbf{$n$ (dominio)} & \textbf{Rango máx.} & \textbf{Nulidad mín.} & \textbf{Interpretación} \\
+    \midrule
+    $W_1$ & 2  & 2  & 0  & Expande sin pérdida; imagen en $\mathbb{R}^{16}$ de dim. 2 \\
+    $W_2$ & 16 & 16 & 0  & Isomorfismo; reorganiza sin descartar \\
+    $W_3$ & 16 & 2  & 14 & Descarta 14 dim.; conserva las 2 relevantes \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+La última fila es el resultado más importante: la capa de clasificación final
+descarta algebraicamente al menos 14 dimensiones. No lo hace por error ni por
+limitación de hardware; lo garantiza el Teorema de la Dimensión para toda
+transformación $\mathbb{R}^{16} \to \mathbb{R}^2$, sin excepción. Lo que el
+entrenamiento determina no es si se descarta, sino \emph{cuáles} 14 dimensiones
+descartar (las que contienen ruido) y cuáles 2 conservar (las que separan las
+clases).

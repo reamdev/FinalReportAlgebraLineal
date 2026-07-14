@@ -1,0 +1,35 @@
+# Archivos de compilación y auxiliares
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
+
+# Archivos de bibliografía y glosarios
+*.bbl
+*.blg
+*.bcf
+*.xml
+*.glo
+*.glg
+*.gls
+*.idx
+*.ilg
+*.ind
+*.ist
+
+# Varios
+*.dvi
+*.synctex.gz
+*.lof
+*.lot
+*.maf
+*.mtc
+*.mtc1
+*.acn
+*.acr
+*.alg
+
+# Archivos compilados finales (opcional, recomendado para evitar subir borradores)
+*.pdf

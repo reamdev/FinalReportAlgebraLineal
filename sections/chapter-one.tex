@@ -1,0 +1,263 @@
+% ============================================================
+\chapter{Soporte Matemático}
+
+Las herramientas algebraicas de este capítulo no son un preludio abstracto al
+tema central: son la descripción matemática exacta de lo que ocurre dentro de
+una red neuronal. Se presentan en su forma formal y se vinculan con la
+arquitectura de la red en los capítulos siguientes.
+
+% -------------------------------------------------------
+\section{Espacios Vectoriales}
+
+\subsection{Concepto}
+
+La idea intuitiva de un vector como una flecha en el plano resulta insuficiente
+para la computación moderna. Una imagen de $28 \times 28$ píxeles puede
+representarse como un arreglo de 784 valores numéricos. Si ese arreglo puede
+sumarse con otros arreglos del mismo tipo y escalarse por un número real, entonces
+es un vector en un espacio de dimensión 784. La teoría de espacios vectoriales
+proporciona el lenguaje para tratar esta clase de objetos con el mismo rigor que
+se aplica a los vectores del plano, sin importar cuántas coordenadas tengan.
+
+\subsection{Definición}
+
+\begin{definicion}[Espacio vectorial]
+Un conjunto no vacío $V$ sobre $\mathbb{R}$ es un espacio vectorial si está
+dotado de dos operaciones, suma vectorial $(+)$ y multiplicación por escalar
+$(\cdot)$, que satisfacen los siguientes diez axiomas para todo $u, v, w \in V$
+y todo $\alpha, \beta \in \mathbb{R}$:
+
+\medskip
+\textbf{Axiomas de la suma:}
+\begin{enumerate}
+    \item \textit{Cierre:} $u + v \in V$.
+    \item \textit{Conmutatividad:} $u + v = v + u$.
+    \item \textit{Asociatividad:} $(u + v) + w = u + (v + w)$.
+    \item \textit{Neutro aditivo:} existe $\mathbf{0} \in V$ tal que $u + \mathbf{0} = u$.
+    \item \textit{Inverso aditivo:} existe $-u \in V$ tal que $u + (-u) = \mathbf{0}$.
+\end{enumerate}
+
+\medskip
+\textbf{Axiomas de la multiplicación por escalar:}
+\begin{enumerate}\setcounter{enumi}{5}
+    \item \textit{Cierre:} $\alpha \cdot v \in V$.
+    \item \textit{Distributividad vectorial:} $\alpha(u + v) = \alpha u + \alpha v$.
+    \item \textit{Distributividad escalar:} $(\alpha + \beta)v = \alpha v + \beta v$.
+    \item \textit{Asociatividad mixta:} $\alpha(\beta v) = (\alpha\beta)v$.
+    \item \textit{Neutro escalar:} $1 \cdot v = v$.
+\end{enumerate}
+(Lay et al., 2016, pp. 196--197)
+\end{definicion}
+
+En el contexto de este trabajo, el espacio vectorial central es $\mathbb{R}^n$:
+el conjunto de todos los vectores columna de $n$ componentes reales con las
+operaciones habituales. Una imagen de 784 píxeles es un elemento de
+$\mathbb{R}^{784}$; la representación de una oración en un modelo de lenguaje
+puede vivir en $\mathbb{R}^{512}$ o más. La estructura algebraica es la misma
+sin importar la dimensión.
+
+\subsection{Subespacios Vectoriales}
+
+Dentro de un espacio vectorial puede existir un subconjunto que, por sí mismo,
+también forma un espacio vectorial con las mismas operaciones. Esta estructura
+aparece de forma natural al estudiar qué vectores anula una transformación lineal.
+
+\begin{definicion}[Subespacio vectorial]
+Un subconjunto no vacío $W \subseteq V$ es un subespacio vectorial de $V$ si
+es cerrado bajo la suma vectorial y bajo la multiplicación por escalar heredadas
+de $V$, y contiene al vector nulo (Lay et al., 2016, p. 203).
+\end{definicion}
+
+\subsection{Combinación Lineal y Conjunto Generador}
+
+\begin{definicion}[Combinación lineal y espacio generado]
+Dado un conjunto $\{v_1, v_2, \ldots, v_k\} \subset V$, una combinación lineal
+de esos vectores es cualquier expresión de la forma
+\[
+    c_1 v_1 + c_2 v_2 + \cdots + c_k v_k, \qquad c_i \in \mathbb{R}.
+\]
+El conjunto de todas las combinaciones lineales posibles se denomina espacio
+generado y se denota $\mathrm{gen}\{v_1,\ldots,v_k\}$ (Lay et al., 2016, p. 35).
+\end{definicion}
+
+\subsection{Base y Dimensión}
+
+\begin{definicion}[Base y dimensión]
+Un conjunto $\mathcal{B} = \{v_1, \ldots, v_n\} \subset V$ es una base de $V$
+si es linealmente independiente y genera todo el espacio $V$. El número de
+vectores de cualquier base de $V$ se denomina dimensión de $V$, denotado
+$\dim(V)$ (Lay et al., 2016, p. 246).
+\end{definicion}
+
+La dimensión mide la capacidad de representación de un espacio. En una red
+neuronal, cuando se dice que una capa tiene 128 neuronas, su espacio de salida
+tiene dimensión 128: puede representar 128 direcciones independientes de
+información simultáneamente.
+
+% -------------------------------------------------------
+\section{Transformaciones Lineales}
+
+\subsection{Definición y Propiedades}
+
+\begin{definicion}[Transformación lineal]
+Sean $V$ y $W$ espacios vectoriales sobre $\mathbb{R}$. Una función $T: V \to W$
+es una transformación lineal si para todo $u, v \in V$ y todo escalar
+$c \in \mathbb{R}$ se cumplen simultáneamente:
+\begin{align}
+    T(u + v) &= T(u) + T(v) \tag{aditividad}\\
+    T(c\,v)  &= c\,T(v)     \tag{homogeneidad}
+\end{align}
+(Lay et al., 2016, p. 76).
+\end{definicion}
+
+Ambas condiciones pueden condensarse en una sola: $T$ es lineal si y solo si
+preserva las combinaciones lineales, es decir,
+$T(c_1 u + c_2 v) = c_1 T(u) + c_2 T(v)$ para cualesquiera vectores y escalares.
+Una consecuencia inmediata es que toda transformación lineal envía el vector nulo
+al vector nulo: $T(\mathbf{0}) = \mathbf{0}$.
+
+\subsection{Representación Matricial}
+
+El resultado más importante para la aplicación computacional es que toda
+transformación lineal entre espacios de dimensión finita admite una representación
+matricial exacta.
+
+\begin{teorema}[Matriz estándar de una transformación lineal]
+Toda transformación lineal $T: \mathbb{R}^n \to \mathbb{R}^m$ puede representarse
+de forma única mediante una matriz $A \in M_{m \times n}(\mathbb{R})$ tal que
+\[
+    T(x) = Ax \qquad \text{para todo } x \in \mathbb{R}^n.
+\]
+Las columnas de $A$ son las imágenes de los vectores de la base canónica de
+$\mathbb{R}^n$: $A = \bigl[T(e_1)\ T(e_2)\ \cdots\ T(e_n)\bigr]$
+(Lay et al., 2016, p. 82).
+\end{teorema}
+
+Esta es la conexión central con las redes neuronales: una capa con $m$ neuronas
+que recibe vectores de $\mathbb{R}^n$ implementa exactamente la operación
+$T(x) = Wx$, donde $W \in M_{m \times n}(\mathbb{R})$ es la matriz de pesos de
+esa capa. El ingeniero la llama ``pesos''; el algebraísta la llama matriz estándar
+de una transformación lineal. El objeto matemático es el mismo.
+
+\subsection{Composición de Transformaciones Lineales}
+
+Si $T_1: \mathbb{R}^n \to \mathbb{R}^k$ y $T_2: \mathbb{R}^k \to \mathbb{R}^m$
+son transformaciones lineales con matrices $W_1$ y $W_2$ respectivamente, entonces
+su composición $T_2 \circ T_1$ es también una transformación lineal, representada
+por el producto $W_2 W_1$.
+
+Esta propiedad tiene una implicación crítica: si se apilan varias capas lineales
+sin ningún elemento no lineal entre ellas, la composición $W_k \cdots W_2 W_1$
+se colapsa en una sola multiplicación matricial. Una red de diez capas puramente
+lineales es algebraicamente equivalente a una red de una sola capa, sin ninguna
+ganancia en capacidad expresiva. Esto explica por qué la función de activación
+no lineal entre capas no es un complemento técnico opcional: es el elemento
+estructuralmente indispensable que impide dicho colapso.
+
+% -------------------------------------------------------
+\section{Núcleo e Imagen de una Transformación Lineal}
+
+\subsection{El Núcleo}
+
+\begin{definicion}[Núcleo]
+Sea $T: V \to W$ una transformación lineal. El núcleo de $T$, denotado $\ker(T)$
+o $\mathrm{Nul}(T)$, es el conjunto de todos los vectores de $V$ que $T$ mapea
+al vector nulo de $W$:
+\[
+    \ker(T) = \{v \in V : T(v) = \mathbf{0}_W\}.
+\]
+El núcleo es siempre un subespacio vectorial de $V$ (Lay et al., 2016, p. 207).
+\end{definicion}
+
+En el contexto de una red neuronal, el núcleo de una capa es el conjunto de
+vectores de entrada que esa capa hace indistinguibles entre sí, porque todos
+producen la misma salida. Si el núcleo es no trivial, la capa descarta información
+de forma irreversible. En la práctica esto es deseable: el núcleo corresponde a
+las variaciones del dato de entrada (ruido de fondo, cambios de iluminación,
+rotaciones leves) que la capa ha aprendido a ignorar por no ser relevantes para
+la tarea de clasificación.
+
+\subsection{La Imagen}
+
+\begin{definicion}[Imagen]
+Sea $T: V \to W$ una transformación lineal. La imagen de $T$, denotada
+$\mathrm{im}(T)$ o $\mathrm{Col}(A)$ cuando $T(x) = Ax$, es el conjunto de todos
+los vectores de $W$ alcanzables por $T$:
+\[
+    \mathrm{im}(T) = \{T(v) : v \in V\}.
+\]
+La imagen es siempre un subespacio vectorial de $W$ (Lay et al., 2016, p. 208).
+\end{definicion}
+
+La imagen determina qué patrones puede producir una capa en su salida. Si la
+imagen de la capa final de una red tiene dimensión 10, la red puede producir
+10 respuestas linealmente independientes, lo que en un problema de clasificación
+corresponde exactamente a 10 categorías posibles.
+
+\subsection{Espacio Nulo, Rango y Nulidad}
+
+\begin{definicion}[Rango y nulidad]
+Sea $A \in M_{m \times n}(\mathbb{R})$ la matriz estándar de $T$.
+\begin{itemize}
+    \item El \textbf{rango} de $A$, $\mathrm{rango}(A)$, es la dimensión de
+    $\mathrm{im}(T)$: el número de columnas linealmente independientes de $A$.
+    \item La \textbf{nulidad} de $A$, $\mathrm{nulidad}(A)$, es la dimensión de
+    $\ker(T)$.
+\end{itemize}
+(Lay et al., 2016, p. 217)
+\end{definicion}
+
+% -------------------------------------------------------
+\section{Teorema del Núcleo y la Imagen}
+
+\begin{teorema}[Teorema de la Dimensión]
+Sea $T: \mathbb{R}^n \to \mathbb{R}^m$ una transformación lineal con matriz
+estándar $A \in M_{m \times n}(\mathbb{R})$. Entonces:
+\[
+    \dim(\ker(T)) + \dim(\mathrm{im}(T)) = n,
+\]
+o equivalentemente:
+\[
+    \mathrm{nulidad}(A) + \mathrm{rango}(A) = n.
+\]
+(Lay et al., 2016, p. 220)
+\end{teorema}
+
+Este teorema tiene una lectura directa para el diseño de redes neuronales: si una
+capa recibe vectores de dimensión $n$ y produce una salida de rango $r$, entonces
+necesariamente existe un subespacio de dimensión $n - r$ que la capa descarta. No
+existe ninguna transformación lineal que reduzca la dimensión de un espacio sin
+perder información. La ecuación anterior garantiza algebraicamente que comprimir
+siempre implica pérdida, y que la red decide qué perder a través del entrenamiento.
+
+% -------------------------------------------------------
+\section{Transformaciones Inyectivas, Sobreyectivas e Isomorfismos}
+
+\begin{definicion}[Transformación inyectiva]
+Una transformación lineal $T: V \to W$ es inyectiva (o uno a uno) si distintos
+vectores de $V$ producen distintos vectores en $W$. Equivalentemente, $T$ es
+inyectiva si y solo si $\ker(T) = \{\mathbf{0}\}$ (Lay et al., 2016, p. 211).
+\end{definicion}
+
+\begin{definicion}[Transformación sobreyectiva]
+Una transformación lineal $T: V \to W$ es sobreyectiva (o sobre) si
+$\mathrm{im}(T) = W$; es decir, si todo vector del espacio de llegada es
+alcanzable por algún vector del espacio de partida (Lay et al., 2016, p. 211).
+\end{definicion}
+
+\begin{definicion}[Isomorfismo de espacios vectoriales]
+Una transformación lineal biyectiva (simultáneamente inyectiva y sobreyectiva)
+se llama isomorfismo. Dos espacios vectoriales son isomorfos si existe un
+isomorfismo entre ellos; en particular, sus dimensiones son iguales
+(Lay et al., 2016, p. 213).
+\end{definicion}
+
+Estas propiedades tienen consecuencias directas en el diseño de capas de una
+red neuronal. Una capa con menos neuronas de salida que de entrada nunca puede
+ser inyectiva: por el Teorema de la Dimensión, su núcleo tiene dimensión positiva,
+y por tanto descarta información de manera irreversible. Este es el fundamento
+algebraico exacto de por qué los cuellos de botella en arquitecturas tipo
+autoencoder comprimen información sin posibilidad de recuperación perfecta.
+Por otro lado, cuando una capa tiene la misma dimensión en entrada y salida y
+su matriz es invertible, la transformación es un isomorfismo: reorganiza el
+espacio sin perder ni duplicar información.

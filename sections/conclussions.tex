@@ -1,0 +1,35 @@
+% ============================================================
+\chapter*{Conclusiones}
+\addcontentsline{toc}{chapter}{Conclusiones}
+
+La evidencia histórica y el análisis algebraico desarrollado en este trabajo
+permiten afirmar con precisión que una red neuronal artificial no es una
+estructura computacional ajena al álgebra lineal, sino una de sus aplicaciones
+más directas y formalmente fundamentadas.
+
+El fracaso del Perceptrón en 1969 no fue un problema de ingeniería de software
+ni de potencia de cómputo. Fue la consecuencia directa de intentar resolver
+problemas no linealmente separables con una única transformación lineal, cuya
+imagen solo puede producir fronteras planas en el espacio de datos. Minsky y
+Papert no demostraron que las redes neuronales son inútiles; demostraron que
+una sola transformación lineal es insuficiente.
+
+La solución de 1986 no introdujo un principio matemático nuevo. Aplicó con mayor
+profundidad los mismos principios ya establecidos: componer transformaciones
+lineales, permitir que el espacio de datos se reorganice progresivamente, e
+intercalar no linealidades que impidan el colapso algebraico de las capas en
+una única multiplicación matricial.
+
+El Teorema de la Dimensión es la pieza algebraica central que conecta ambos
+mundos: explica por qué toda capa que comprime dimensiones descarta información
+de forma irreversible (su núcleo es no trivial), y por qué toda capa que expande
+dimensiones no puede llenar el espacio de llegada con información independiente
+(su imagen tiene dimensión limitada por el dominio de partida). El diseño de una
+red neuronal es, en su núcleo matemático, el diseño de una composición de
+transformaciones lineales cuyo núcleo acumulado capture el ruido y cuya imagen
+acumulada capture la estructura relevante de los datos.
+
+Comprender la inteligencia artificial desde el álgebra lineal no es un ejercicio
+académico desvinculado de la práctica. Es la diferencia entre operar estas
+herramientas sin entender qué hacen y poder diseñarlas, diagnosticar sus fallas
+y mejorarlas con fundamento matemático sólido.

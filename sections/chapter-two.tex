@@ -1,0 +1,104 @@
+% ============================================================
+\chapter{Situación Problemática}
+
+\section{El Primer Modelo Matemático de la Neurona (1943)}
+
+La pregunta de si una máquina puede aprender tiene un origen biológico preciso.
+En 1943, Warren McCulloch y Walter Pitts observaron que las neuronas biológicas
+funcionan como interruptores: reciben señales de otras neuronas y, si la suma
+ponderada de esas señales supera un umbral, disparan una señal propia (McCulloch
+y Pitts, 1943). Modelaron este comportamiento con una suma ponderada de entradas
+seguida de una decisión binaria.
+
+El modelo era simple pero revelaba algo fundamental: el reconocimiento de patrones
+en el cerebro podía describirse, al menos parcialmente, como una operación lineal.
+El problema sin resolver era claro: ¿cómo aprende un sistema a elegir los pesos
+correctos por sí mismo, a partir de ejemplos, sin que un humano los programe
+explícitamente?
+
+\section{El Perceptrón de Rosenblatt (1958)}
+
+En 1958, el psicólogo Frank Rosenblatt construyó el Perceptrón: la primera red
+neuronal capaz de ajustar sus propios pesos mediante un algoritmo de aprendizaje
+(Rosenblatt, 1958). El mecanismo era directo: si el modelo clasificaba un ejemplo
+correctamente, los pesos permanecían sin cambio; si se equivocaba, los pesos se
+desplazaban en la dirección del error. Bajo ciertas condiciones el algoritmo
+convergía a una solución correcta.
+
+El entusiasmo fue considerable e injustificado. Rosenblatt afirmó públicamente
+que el Perceptrón podría llegar a reconocer rostros, traducir idiomas y replicar
+capacidades cognitivas humanas. La prensa de la época amplificó estas proyecciones
+mucho más allá de lo que la evidencia matemática sustentaba.
+
+\section{El Fracaso Algebraico de 1969}
+
+En 1969, Marvin Minsky y Seymour Papert publicaron un análisis formal del
+Perceptrón que demostró con rigor matemático su limitación estructural (Minsky
+y Papert, 1969). El argumento central puede enunciarse en términos algebraicos
+precisos: un Perceptrón de una sola capa implementa la función
+$y = \mathrm{signo}(w^\top x + b)$ con $w \in \mathbb{R}^n$ y $b \in \mathbb{R}$.
+La expresión $w^\top x + b = 0$ define un hiperplano en $\mathbb{R}^n$, que es
+la frontera de decisión de una transformación lineal afín. Por lo tanto, el
+Perceptrón solo puede clasificar correctamente datos que sean linealmente
+separables: conjuntos para los que existe un hiperplano que los divide sin error.
+
+El problema XOR no es linealmente separable en $\mathbb{R}^2$. Sus cuatro puntos
+posibles --- $(0,0)$, $(0,1)$, $(1,0)$, $(1,1)$ --- con salidas $0$, $1$, $1$,
+$0$ respectivamente, no pueden separarse por ninguna línea recta: los dos puntos
+de clase 0 ocupan esquinas opuestas del cuadrado y los dos de clase 1 ocupan las
+otras dos esquinas. Minsky y Papert demostraron que esta imposibilidad es inherente
+a cualquier clasificador basado en una única transformación lineal, sin importar
+la complejidad de sus pesos.
+
+La demostración provocó la reducción drástica del financiamiento en investigación
+de redes neuronales, dando inicio al primer invierno de la inteligencia artificial,
+periodo que se extendió hasta mediados de los años ochenta (Russell y Norvig,
+2021, p. 24).
+
+\section{El Error de Diagnóstico}
+
+La interpretación dominante tras 1969 fue que las redes neuronales tenían un
+límite inherente como paradigma computacional. Esta lectura era incorrecta. La
+pregunta que nadie formuló con claridad fue: ¿puede la composición de múltiples
+transformaciones lineales, intercaladas con no linealidades, reorganizar el espacio
+de datos de forma que la frontera de separación se vuelva lineal en el espacio
+transformado?
+
+Esa pregunta, formulada en términos algebraicos correctos, no requería de ningún
+principio matemático nuevo. La respuesta estaba en el álgebra lineal que ya existía,
+y tardó 17 años en responderse de forma práctica.
+
+\section{La Resolución Algebraica: Rumelhart, Hinton y Williams (1986)}
+
+En 1986, David Rumelhart, Geoffrey Hinton y Ronald Williams publicaron el algoritmo
+de retropropagación del error, que permitió entrenar redes neuronales de múltiples
+capas de forma práctica (Rumelhart et al., 1986). El avance fundamental, desde la
+perspectiva algebraica, no fue el algoritmo de ajuste de pesos en sí mismo, sino
+la confirmación de que apilar transformaciones lineales intercaladas con funciones
+no lineales permite representar fronteras de decisión arbitrariamente complejas.
+
+Es necesario precisar este punto con cuidado matemático. La composición de
+transformaciones lineales puras, sin ninguna no linealidad entre ellas, es también
+una transformación lineal y puede colapsarse en una única matriz equivalente. La
+función de activación no lineal $\sigma$ intercalada entre capas es lo que rompe
+esta colapsabilidad: cada transformación lineal reorganiza el espacio de datos, la
+no linealidad lo dobla de una forma que la siguiente transformación lineal no puede
+deshacer, y la composición resultante puede representar funciones de clasificación
+de complejidad arbitraria.
+
+\section{Impacto en la Realidad Contemporánea}
+
+Las arquitecturas que dominan la inteligencia artificial contemporánea ---redes
+convolucionales en visión por computadora, transformers en procesamiento de lenguaje
+natural, modelos de difusión en generación de imágenes--- comparten esta misma
+estructura algebraica fundamental: composiciones de transformaciones lineales sobre
+espacios vectoriales de alta dimensión, intercaladas con no linealidades (Goodfellow
+et al., 2016, p. 168).
+
+El Teorema de la Dimensión explica además una propiedad bien documentada de las
+redes modernas: muchas arquitecturas contienen más parámetros que los estrictamente
+necesarios. Esto es consistente con el teorema: cuando el rango efectivo de una
+capa es menor que su dimensión de entrada, existe un núcleo no trivial, es decir,
+múltiples configuraciones de pesos distintas producen el mismo comportamiento
+funcional. La redundancia de parámetros es una consecuencia algebraica directa,
+no un defecto de diseño.
